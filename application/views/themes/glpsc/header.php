@@ -214,14 +214,24 @@
                                 </h1>
                             </div>
 
-                            <?php
-                            // Optional DB fields with letterhead defaults, so the
-                            // header stays complete even if the columns are empty.
-                            $run_by = $school_setting->run_by ?? $school_setting->runby ?? $school_setting->management ?? '';
-                            if ($run_by === '') { $run_by = 'Alokito Sarbik Gram Unnayan Samabay Samity.'; }
-                            $hdr_email = $school_setting->email ?? $school_setting->school_email ?? '';
-                            if ($hdr_email === '') { $hdr_email = 'greenlandpsc.office@gmail.com'; }
-                            ?>
+                           <?php
+									// Optional DB fields with letterhead defaults, so the header
+									// stays complete even if the columns are missing or empty.
+									$run_by = trim((string)($school_setting->run_by
+										?? $school_setting->runby
+										?? $school_setting->management
+										?? ''));
+									if ($run_by === '') {
+										$run_by = 'Alokito Sarbik Gram Unnayan Samabay Samity.';
+									}
+
+									$hdr_email = trim((string)($school_setting->email
+										?? $school_setting->school_email
+										?? ''));
+									if ($hdr_email === '') {
+										$hdr_email = 'greenlandpsc.office@gmail.com';
+									}
+							?>
 
                             <div class="header_runby">Run by: <?= $run_by ?></div>
 

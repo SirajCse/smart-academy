@@ -1,6 +1,5 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/css/bootstrap-datetimepicker.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.19.1/moment.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <?php
 if (!isset($form_admission) || !$form_admission) {
@@ -850,21 +849,31 @@ if ($this->session->flashdata('msg')) {
             getSectionByClass(class_id, 0);
         });
 
-        $('.date2').datepicker({
-            autoclose: true,
-            format: date_format,
-            todayHighlight: true
+        // Convert PHP-side date_format (dd-mm-yyyy / dd/mm/yyyy / yyyy-mm-dd, etc.)
+// into a flatpickr-compatible token string.
+        var flatpickrDateFormat = date_format
+            .replace(/yyyy/g, 'Y')
+            .replace(/yy/g, 'y')
+            .replace(/mm/g, 'm')
+            .replace(/dd/g, 'd');
+
+        flatpickr(".date2", {
+            dateFormat: flatpickrDateFormat,
+            allowInput: false,
+            disableMobile: true
         });
 
-        $('.date').datepicker({
-            autoclose: true,
-            format: date_format,
-            todayHighlight: true
+        flatpickr(".date", {
+            dateFormat: flatpickrDateFormat,
+            allowInput: false,
+            disableMobile: true
         });
 
-        $('.datetime').datetimepicker({
-            format: datetime_format + ' hh:mm a',
-            locale: 'en'
+        flatpickr(".datetime", {
+            enableTime: true,
+            dateFormat: flatpickrDateFormat + " h:i K",
+            time_24hr: false,
+            disableMobile: true
         });
 
         function getSectionByClass(class_id, section_id) {
