@@ -383,6 +383,7 @@ class Studentfee extends Admin_Controller
 
     public function addfee($id)
     {
+
         if (!$this->rbac->hasPrivilege('collect_fees', 'can_view')) {
             access_denied();
         }

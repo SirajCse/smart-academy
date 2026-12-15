@@ -39,8 +39,7 @@
                                                             </address>
                                                         </div>
                                                         <div class="col-xs-6 col-md-6">
-                                                            <?php if ($sch_setting->local_identification_no) { ?>
-                                                                <b><?php echo $this->lang->line('local_identification_number'); ?> : &nbsp;&nbsp;</b><?php echo $student['samagra_id'] ?><br><?php } if($sch_setting->guardian_name){?>
+                                                            <?php if ($sch_setting->local_identification_no) { ?> <b><?php echo $this->lang->line('local_identification_number'); ?> : &nbsp;&nbsp;</b><?php echo $student['samagra_id'] ?><br><?php } if($sch_setting->guardian_name){?>
                                                             <b><?php echo $this->lang->line('guardian_name'); ?> :&nbsp;&nbsp;</b><?php echo $student['guardian_name'] ?><br> <?php } if($sch_setting->guardian_name){?>
                                                             <b><?php echo $this->lang->line('guardian_phone'); ?>: </b> <abbr title="Phone"><i class="fa fa-phone-square"></i>&nbsp;&nbsp;</abbr> <?php echo $student['guardian_phone'] ?><br>
                                                             <?php } if ($sch_setting->current_address) { ?>
@@ -53,13 +52,11 @@
                                                         <a href="<?php echo base_url(); ?>student/view/<?php echo $student['id'] ?>" class="btn btn-default btn-xs"  data-toggle="tooltip" title="<?php echo $this->lang->line('show'); ?>" >
                                                             <i class="fa fa-reorder"></i>
                                                         </a>
-                                                        <?php if ($this->rbac->hasPrivilege('student', 'can_edit')) {
-                                                            ?>
+                                                        <?php if ($this->rbac->hasPrivilege('student', 'can_edit')) { ?>
                                                             <a href="<?php echo base_url(); ?>student/edit/<?php echo $student['id'] ?>" class="btn btn-default btn-xs"  data-toggle="tooltip" title="<?php echo $this->lang->line('edit'); ?>">
                                                                 <i class="fa fa-pencil"></i>
                                                             </a>
-                                                        <?php }if ($this->module_lib->hasActive('fees_collection') && $this->rbac->hasPrivilege('collect_fees', 'can_add')) {
-                                                            ?>
+                                                        <?php }if ($this->module_lib->hasActive('fees_collection') && $this->rbac->hasPrivilege('collect_fees', 'can_add')) {?>
                                                             <a href="<?php echo base_url(); ?>studentfee/addfee/<?php echo $student['student_session_id'] ?>" class="btn btn-default btn-xs" data-toggle="tooltip" title="" data-original-title="<?php echo $this->lang->line('add_fees'); ?>">
                                                                 <?php echo $currency_symbol; ?>
                                                             </a>
