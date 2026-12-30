@@ -1,82 +1,107 @@
 <?php
 
 if (!defined('BASEPATH')) {
-    exit('No direct script access allowed');
+	exit('No direct script access allowed');
 }
 
 class Biometric extends MY_Controller
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+	public function __construct()
+	{
+		parent::__construct();
 
-        $this->load->helper('json_output');
-        $this->load->library('mailsmsconf');
-        $this->load->model(['setting_model', 'student_model', 'stuattendence_model', 'studentAttendaceSetting_model', 'staffAttendaceSetting_model']);
-    }
+		$this->load->helper('json_output');
+		$this->load->library('mailsmsconf');
+		// staffattendancemodel is used below, so load it explicitly
+		$this->load->model(['setting_model', 'student_model', 'stuattendence_model', 'staffattendancemodel', 'studentAttendaceSetting_model', 'staffAttendaceSetting_model']);
+	}
 
-    public function index()
-    {
-        $method = $this->input->server('REQUEST_METHOD');
-        if ($method != 'POST') {
-            json_output(400, array('status' => 400, 'message' => 'Bad request.'));
-        } else {
+	/**
+	 * Receives one punch per POST.
+	 * 200 = stored (or already stored). Any other status makes AdvAttend retry
+	 * and keeps the punch visible in its Outbox.
+	 */
+	public function index()
+	{
+		if ($this->input->server('REQUEST_METHOD') != 'POST') {
+			return $this->reply(400, 'Bad request.');
+		}
 
-            $attendence_param = file_get_contents('php://input');
-            $params           = json_decode(file_get_contents('php://input'), true);
-            $settings         = $this->setting_model->getSchoolDetail();
+		// Optional shared key: set $config['biometric_key'] and add ?key=... to the URL
+		$key = (string) $this->config->item('biometric_key');
+		if ($key !== '' && !hash_equals($key, (string) $this->input->get('key'))) {
+			return $this->reply(401, 'Invalid key');
+		}
 
-            if ($settings->biometric) {
-                $total_devices = array_map('trim', explode(",", $settings->biometric_device));
-                if (!empty($params)) {
+		$raw    = file_get_contents('php://input');
+		$params = json_decode($raw, true);
+		if (!is_array($params)) {
+			return $this->reply(400, 'No Parameter Found');
+		}
 
-                    if ($params['serial_number']) {
+		foreach (array('user_id', 't', 'serial_number') as $field) {
+			if (empty($params[$field]) || !is_scalar($params[$field])) {
+				return $this->reply(400, 'Missing field: ' . $field);
+			}
+		}
 
-                        if (in_array($params['serial_number'], $total_devices)) {
-                            $record_data = $this->student_model->biometric_attendance($params['user_id']);
-                         
- 
-                            if ($record_data) {
-                                if ($record_data->table_type == "staff") {
-                                    $insert_record = array(
-                                        'date'                  => date('Y-m-d', strtotime($params['t'])),
-                                        'staff_id'               => $record_data->id,
-                                        'staff_attendance_type_id'    => '',
-                                        'biometric_attendence'  => 1,
-                                        'remark'                => '',
-                                        'created_at'            => $params['t'],
-                                        'biometric_device_data' => $attendence_param,
-                                    );
-                                    $insert_result = $this->staffattendancemodel->onlineattendence($insert_record, $record_data->staff_role);
-                                } elseif ($record_data->table_type == "student") {
-                                    $insert_record = array(
-                                        'date'                  => date('Y-m-d', strtotime($params['t'])),
-                                        'student_session_id'    => $record_data->id,
-                                        'attendence_type_id'    => '',
-                                        'biometric_attendence'  => 1,
-                                        'remark'                => '',
-                                        'created_at'            => $params['t'],
-                                        'biometric_device_data' => $attendence_param,
-                                    );
-                                    $insert_result = $this->stuattendence_model->onlineattendence($insert_record, $record_data->class_section_id);
-									   
-                                }
+		$user_id = trim((string) $params['user_id']);
+		$serial  = trim((string) $params['serial_number']);
+		$time    = strtotime((string) $params['t']);
 
-                                if ($insert_result == 1) {
-                                    json_output(200, array('status' => 200, 'message' => 'Attendance submitted'));
-                                } elseif($insert_result == 2) {
-                                    json_output(200, array('status' => 200, 'message' => 'Attendance setting not configured, or contact to admin'));
-                                }elseif($insert_result == 0) {
-                                    json_output(200, array('status' => 200, 'message' => 'Attendance already submitted'));
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    json_output(200, array('status' => 200, 'message' => 'No Parameter Found'));
-                }
-            }
-        }
-    }
+		// No quotes or backslashes: guards the lookup query
+		if (!preg_match('#^[A-Za-z0-9 ._/\-]{1,60}$#D', $user_id)) {
+			return $this->reply(400, 'Invalid user_id');
+		}
+		if ($time === false) {
+			return $this->reply(400, 'Invalid time');
+		}
+
+		$settings = $this->setting_model->getSchoolDetail();
+		if (!$settings->biometric) {
+			return $this->reply(403, 'Biometric is disabled');
+		}
+
+		$devices = array_map('trim', explode(',', (string) $settings->biometric_device));
+		if (!in_array($serial, $devices, true)) {
+			return $this->reply(403, 'Device not registered: ' . $serial);
+		}
+
+		$person = $this->student_model->biometric_attendance($user_id);
+		if (!$person) {
+			return $this->reply(404, 'No student or staff found for: ' . $user_id);
+		}
+
+		$record = array(
+			'date'                  => date('Y-m-d', $time),
+			'biometric_attendence'  => 1,
+			'remark'                => '',
+			'created_at'            => date('Y-m-d H:i:s', $time),
+			'biometric_device_data' => $raw,
+		);
+
+		if ($person->table_type == 'staff') {
+			$record['staff_id']                 = $person->id;
+			$record['staff_attendance_type_id'] = '';
+			$result = $this->staffattendancemodel->onlineattendence($record);
+		} else {
+			$record['student_session_id'] = $person->id;
+			$record['attendence_type_id'] = '';
+			$result = $this->stuattendence_model->onlineattendence($record, $person->class_section_id);
+		}
+
+		if ($result == 1) {
+			return $this->reply(200, 'Attendance submitted');
+		}
+		if ($result == 2) {
+			return $this->reply(422, 'Attendance setting not configured, or contact to admin');
+		}
+		return $this->reply(200, 'Attendance already submitted');
+	}
+
+	private function reply($status, $message)
+	{
+		json_output($status, array('status' => $status, 'message' => $message));
+	}
 }
