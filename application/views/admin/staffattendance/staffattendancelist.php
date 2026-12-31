@@ -151,13 +151,13 @@
                                             <option value="select"><?php echo $this->lang->line('select'); ?></option>
                                             <?php
                                             foreach ($classlist as $key => $class) {
-                                            ?>
+                                                ?>
                                                 <option value="<?php echo $class["type"] ?>" <?php
-                                                                                                if ($class["type"] == $user_type_id) {
-                                                                                                    echo "selected =selected";
-                                                                                                }
-                                                                                                ?>><?php print_r($class["type"]) ?></option>
-                                            <?php
+                                                if ($class["type"] == $user_type_id) {
+                                                    echo "selected =selected";
+                                                }
+                                                ?>><?php print_r($class["type"]) ?></option>
+                                                <?php
                                             }
                                             ?>
                                         </select>
@@ -183,222 +183,222 @@
                     <?php
                     if (isset($resultlist)) {
                     ?>
-                        <div class="box-header ptbnull"></div>
-                        <div class="box-header with-border">
-                            <h3 class="box-title"><i class="fa fa-users"></i> <?php echo $this->lang->line('staff_list'); ?></h3>
-                            <div class="box-tools pull-right">
-                            </div>
+                    <div class="box-header ptbnull"></div>
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-users"></i> <?php echo $this->lang->line('staff_list'); ?></h3>
+                        <div class="box-tools pull-right">
                         </div>
-                        <div class="box-body">
-                            <?php
-                            if (!empty($resultlist)) {
-                                $checked = "";
-                           
-                                ?>
-                                <form action="<?php echo site_url('admin/staffattendance/index') ?>" id="save_attendance" method="post">
-                                    <?php echo $this->customlib->getCSRF(); ?>
-                                    <div class="mailbox-controls">
+                    </div>
+                    <div class="box-body">
+                        <?php
+                        if (!empty($resultlist)) {
+                            $checked = "";
+
+                            ?>
+                            <form action="<?php echo site_url('admin/staffattendance/index') ?>" id="save_attendance" method="post">
+                                <?php echo $this->customlib->getCSRF(); ?>
+                                <div class="mailbox-controls">
                                     <div class="row">
-                                                <div class="col-md-8">
-                                                
-                                                    <div class="form-group">
-                                                        <label for="exampleInputEmail1"><?php echo $this->lang->line('set_attendance_for_all_staff_as'); ?> &nbsp;</label>
-                                                        <?php
-                                                        foreach ($attendencetypeslist as $key => $type) {
-                                                            $att_type = str_replace(" ", "_", strtolower($type['type']));
+                                        <div class="col-md-8">
 
-                                                        ?>
-                                                            <div class="radio radio-info radio-inline">
-                                                                <input type="radio" data-record_id="<?php echo $type['id'] ?>" name="attendencetype" class="default_radio" value="radio_<?php echo $type['id'] ?>" id="attendencetype<?php echo $type['id'] ?>"   onclick="getatten(<?php echo $type['id'] ?>)">
-                                                                <label for="attendencetype<?php echo $type['id'] ?>">
-                                                                    <?php echo  $this->lang->line($att_type); ?> 
-                                                                </label>
-
-                                                            </div>
-                                                        <?php
-
-                                                        }
-                                                        ?>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="pull-right">
-														<?php if (($this->rbac->hasPrivilege('staff_attendance', 'can_add')) || ($this->rbac->hasPrivilege('staff_attendance', 'can_edit'))) { ?>
-                                                        <button type="submit" name="search" value="saveattendence" id="saveattendence" class="btn btn-primary btn-sm pull-right checkbox-toggle"><i class="fa fa-save"></i> <?php echo $this->lang->line('save_attendance'); ?> </button>
-														<?php } ?>
-                                                    </div>
-                                                </div>
-                                            </div>                                        
-                                    </div>
-                                    <input type="hidden" name="is_first_time_attendance" value="<?php echo $is_first_time_attendance;?>">
-                                    <input type="hidden" name="user_id" value="<?php echo $user_type_id; ?>">
-                                    <input type="hidden" name="section_id" value="">
-                                    <input type="hidden" name="date" value="<?php echo $date; ?>">
-                                    <div class="table-responsive">
-                                        <table class="table table-hover table-striped example">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th><?php echo $this->lang->line('staff_id'); ?></th>
-                                                    <th><?php echo $this->lang->line('name'); ?></th>
-                                                    <th><?php echo $this->lang->line('role'); ?></th>
-                                                    <th ><?php echo $this->lang->line('attendance'); ?></th>
-                                                    <?php  if ($sch_setting->biometric) {  ?>
-                                                        <th width="10%"><?php echo $this->lang->line('date'); ?></th>
-                                                    <?php  }  ?>
-                                                    <th width="8%" ><?php echo $this->lang->line('source'); ?></th>
-                                                    <th class="white-space-nowrap"><?php echo $this->lang->line('entry_time'); ?></th>
-                                                    <th class="white-space-nowrap"><?php echo $this->lang->line('exit_time'); ?></th>
-                                                    <th class="text-right"><?php echo $this->lang->line('note'); ?></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                            <div class="form-group">
+                                                <label for="exampleInputEmail1"><?php echo $this->lang->line('set_attendance_for_all_staff_as'); ?> &nbsp;</label>
                                                 <?php
-                                                $row_count = 1;
-                                                foreach ($resultlist as $key => $value) {
+                                                foreach ($attendencetypeslist as $key => $type) {
+                                                    $att_type = str_replace(" ", "_", strtolower($type['type']));
 
-                                                    $attendendence_id = $value["id"];
-                                                ?>
-                                                    <tr>
-                                                        <td>
-                                                            <input type="hidden" name="staff_role[]" id="staff_role_<?php echo $value['role_id']; ?>" value="<?php echo $value['role_id']; ?>">
-                                                            <input type="hidden" name="student_session[]" value="<?php echo $value['staff_id']; ?>">
-                                                            <input type="hidden" value="<?php echo $attendendence_id ?>" name="attendendence_id<?php echo $value["staff_id"]; ?>">
-                                                            <?php echo $row_count; ?>
-                                                        </td>
-                                                        <td>
-                                                            <?php echo $value['employee_id']; ?>
-                                                        </td>                                                      
-                                                        <td>
-                                                            <?php echo $value['name'] . " " . $value['surname']; ?>
-                                                        </td>
-                                                        <td><?php echo $value['user_type']; ?></td>
-                                                        <td>
-                                                            <?php
-                                                            $c     = 1;
-                                                            $count = 0;
-                                                            foreach ($attendencetypeslist as $key => $type) {  
+                                                    ?>
+                                                    <div class="radio radio-info radio-inline">
+                                                        <input type="radio" data-record_id="<?php echo $type['id'] ?>" name="attendencetype" class="default_radio" value="radio_<?php echo $type['id'] ?>" id="attendencetype<?php echo $type['id'] ?>"   onclick="getatten(<?php echo $type['id'] ?>)">
+                                                        <label for="attendencetype<?php echo $type['id'] ?>">
+                                                            <?php echo  $this->lang->line($att_type); ?>
+                                                        </label>
 
-                                                                    $att_type = str_replace(" ", "_", strtolower($type['type']));
-                                                                    if ($value["date"] != "xxx") {
-                                                            ?>
-                                                                        <div class="radio radio-info radio-inline">
-                                                                            <input onclick="disable_enable(this.value,<?php echo $value["staff_id"] ?>)"  <?php if ($value['staff_attendance_type_id'] == $type['id']) {
-                                                                                        echo "checked";
-                                                                                    }
-                                                                                    ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
-                                                                            <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
-                                                                                <?php echo $this->lang->line(($type['long_lang_name'])); ?>
-                                                                            </label>
-                                                                        </div>
-                                                                    <?php
-                                                                    } else {
-                                                                    ?>
+                                                    </div>
+                                                    <?php
 
-                                                                        <?php
-                                                                        if ($sch_setting->biometric) {
-                                                                        ?>
-                                                                            <div class="radio radio-info radio-inline">
-                                                                                <input <?php if ($att_type == "absent") {
-                                                                                            echo "checked";
-                                                                                        }
-                                                                                        ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
-                                                                                <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
-                                                                                    <?php echo $this->lang->line(($type['long_lang_name'])); ?>
-                                                                                </label>
-                                                                            </div>
-                                                                        <?php
-                                                                        } else {
-                                                                        ?>
-                                                                            <div class="radio radio-info radio-inline">
-                                                                                <input  onclick="disable_enable(this.value,<?php echo $value["staff_id"] ?>)"  <?php if (($c == 1) && ($resultlist[0]['staff_attendance_type_id'] != 5)) {
-                                                                                            echo "checked";
-                                                                                        }
-                                                                                        ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
-                                                                                <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
-                                                                                    <?php
-                                                                                     echo $this->lang->line(($type['long_lang_name'])); ?>
-                                                                                </label>
-                                                                            </div>
-                                                                        <?php
-                                                                        }
-                                                                        ?> <?php
-                                                                        }
-                                                                        $c++;
-                                                                        $count++;
-                                                                    
-                                                                }
-                                                                            ?>
-                                                        </td>
-                                                        <?php
-                                                        if ($sch_setting->biometric) {
-                                                        ?>
-                                                            <td>
-                                                            <?php
-                                                                if ($value['biometric_attendence'] || $value['qrcode_attendance']) {
-
-                                                                    echo $this->customlib->dateyyyymmddToDateTimeformat($value['attendence_dt']);
-                                                                }
-                                                                ?>
-                                                            </td>
-                                                        <?php
-                                                        }
-                                                        ?>
-                                                        <td>
-                                                            <?php
-
-                                                            if (IsNullOrEmptyString($value['biometric_attendence']) && IsNullOrEmptyString($value['qrcode_attendance'])) {
-                                                                echo $this->lang->line('n_a');
-                                                            } elseif (($value['biometric_attendence'] == 0) && ($value['qrcode_attendance']  == 0)) {
-                                                                echo $this->lang->line('manual');
-                                                            } elseif ($value['biometric_attendence']) {
-                                                                echo $this->lang->line('biometric');
-                                                            } elseif ($value['qrcode_attendance']) {
-                                                                echo $this->lang->line('qrcode')." / ".$this->lang->line('barcode');
-                                                            }
-
-                                                            ?>
-                                                        </td>
-
-                                                        <?php
-                                                        if($value['staff_attendance_type_id']==3 || $value['staff_attendance_type_id']==5){
-                                                            $disable_input_attr="disabled";
-                                                        }else{
-                                                            $disable_input_attr="";
-                                                        }  ?>
-
-                                                    <td class="relative">
-                                                        <input <?php echo $disable_input_attr;?> type="text" value="<?php if($value["in_time"]!="00:00:00"){ echo $value["in_time"]; }else{ echo "";} ?>"  name="in_time_<?php echo $value["staff_id"] ?>" id="in_time_<?php echo $value["staff_id"] ?>" class="form-control datetime in_time time in_time_<?php echo $value['role_id']; ?>">
-                                                    </td>                                                        
-                                                    <td class="relative">
-                                                        <input  <?php echo $disable_input_attr;?>  type="text" value="<?php if($value["out_time"]!="00:00:00"){ echo $value["out_time"]; }else{ echo "";} ?>"  name="out_time_<?php echo $value["staff_id"] ?>"  id="out_time_<?php echo $value["staff_id"] ?>" class="form-control datetime out_time time out_time_<?php echo $value['role_id']; ?>">
-                                                    </td>  
-                                                        <?php if ($value["date"] == 'xxx') { ?>
-                                                            <td class="text-right"><input type="text"  class="form-control"  name="remark<?php echo $value["staff_id"] ?>"></td>
-                                                        <?php } else { ?>
-                                                            <td class="text-right"><input type="text"  class="form-control" name="remark<?php echo $value["staff_id"] ?>" value="<?php echo $value["remark"]; ?>"></td>
-                                                        <?php } ?>
-                                                    </tr>
-                                                <?php
-                                                    $row_count++;
                                                 }
                                                 ?>
-                                            </tbody>
-                                        </table>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="pull-right">
+                                                <?php if (($this->rbac->hasPrivilege('staff_attendance', 'can_add')) || ($this->rbac->hasPrivilege('staff_attendance', 'can_edit'))) { ?>
+                                                    <button type="submit" name="search" value="saveattendence" id="saveattendence" class="btn btn-primary btn-sm pull-right checkbox-toggle"><i class="fa fa-save"></i> <?php echo $this->lang->line('save_attendance'); ?> </button>
+                                                <?php } ?>
+                                            </div>
+                                        </div>
                                     </div>
-                                </form>
+                                </div>
+                                <input type="hidden" name="is_first_time_attendance" value="<?php echo $is_first_time_attendance;?>">
+                                <input type="hidden" name="user_id" value="<?php echo $user_type_id; ?>">
+                                <input type="hidden" name="section_id" value="">
+                                <input type="hidden" name="date" value="<?php echo $date; ?>">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped example">
+                                        <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th><?php echo $this->lang->line('staff_id'); ?></th>
+                                            <th><?php echo $this->lang->line('name'); ?></th>
+                                            <th><?php echo $this->lang->line('role'); ?></th>
+                                            <th ><?php echo $this->lang->line('attendance'); ?></th>
+                                            <?php  if ($sch_setting->biometric) {  ?>
+                                                <th width="10%"><?php echo $this->lang->line('date'); ?></th>
+                                            <?php  }  ?>
+                                            <th width="8%" ><?php echo $this->lang->line('source'); ?></th>
+                                            <th class="white-space-nowrap"><?php echo $this->lang->line('entry_time'); ?></th>
+                                            <th class="white-space-nowrap"><?php echo $this->lang->line('exit_time'); ?></th>
+                                            <th class="text-right"><?php echo $this->lang->line('note'); ?></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <?php
+                                        $row_count = 1;
+                                        foreach ($resultlist as $key => $value) {
+
+                                            $attendendence_id = $value["id"];
+                                            ?>
+                                            <tr>
+                                                <td>
+                                                    <input type="hidden" name="staff_role[]" id="staff_role_<?php echo $value['role_id']; ?>" value="<?php echo $value['role_id']; ?>">
+                                                    <input type="hidden" name="student_session[]" value="<?php echo $value['staff_id']; ?>">
+                                                    <input type="hidden" value="<?php echo $attendendence_id ?>" name="attendendence_id<?php echo $value["staff_id"]; ?>">
+                                                    <?php echo $row_count; ?>
+                                                </td>
+                                                <td>
+                                                    <?php echo $value['employee_id']; ?>
+                                                </td>
+                                                <td>
+                                                    <?php echo $value['name'] . " " . $value['surname']; ?>
+                                                </td>
+                                                <td><?php echo $value['user_type']; ?></td>
+                                                <td>
+                                                    <?php
+                                                    $c     = 1;
+                                                    $count = 0;
+                                                    foreach ($attendencetypeslist as $key => $type) {
+
+                                                        $att_type = str_replace(" ", "_", strtolower($type['type']));
+                                                        if ($value["date"] != "xxx") {
+                                                            ?>
+                                                            <div class="radio radio-info radio-inline">
+                                                                <input onclick="disable_enable(this.value,<?php echo $value["staff_id"] ?>)"  <?php if ($value['staff_attendance_type_id'] == $type['id']) {
+                                                                    echo "checked";
+                                                                }
+                                                                ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
+                                                                <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
+                                                                    <?php echo $this->lang->line(($type['long_lang_name'])); ?>
+                                                                </label>
+                                                            </div>
+                                                            <?php
+                                                        } else {
+                                                            ?>
+
+                                                            <?php
+                                                            if ($sch_setting->biometric) {
+                                                                ?>
+                                                                <div class="radio radio-info radio-inline">
+                                                                    <input <?php if ($att_type == "absent") {
+                                                                        echo "checked";
+                                                                    }
+                                                                    ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
+                                                                    <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
+                                                                        <?php echo $this->lang->line(($type['long_lang_name'])); ?>
+                                                                    </label>
+                                                                </div>
+                                                                <?php
+                                                            } else {
+                                                                ?>
+                                                                <div class="radio radio-info radio-inline">
+                                                                    <input  onclick="disable_enable(this.value,<?php echo $value["staff_id"] ?>)"  <?php if (($c == 1) && ($resultlist[0]['staff_attendance_type_id'] != 5)) {
+                                                                        echo "checked";
+                                                                    }
+                                                                    ?> type="radio" id="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>" value="<?php echo $type['id'] ?>" name="attendencetype<?php echo $value['staff_id']; ?>" class="radio_<?php echo $type['id'] ?>">
+                                                                    <label for="attendencetype<?php echo $value['staff_id'] . "-" . $count; ?>">
+                                                                        <?php
+                                                                        echo $this->lang->line(($type['long_lang_name'])); ?>
+                                                                    </label>
+                                                                </div>
+                                                                <?php
+                                                            }
+                                                            ?> <?php
+                                                        }
+                                                        $c++;
+                                                        $count++;
+
+                                                    }
+                                                    ?>
+                                                </td>
+                                                <?php
+                                                if ($sch_setting->biometric) {
+                                                    ?>
+                                                    <td>
+                                                        <?php
+                                                        if ($value['biometric_attendence'] || $value['qrcode_attendance']) {
+
+                                                            echo $this->customlib->dateyyyymmddToDateTimeformat($value['attendence_dt']);
+                                                        }
+                                                        ?>
+                                                    </td>
+                                                    <?php
+                                                }
+                                                ?>
+                                                <td>
+                                                    <?php
+
+                                                    if (IsNullOrEmptyString($value['biometric_attendence']) && IsNullOrEmptyString($value['qrcode_attendance'])) {
+                                                        echo $this->lang->line('n_a');
+                                                    } elseif (($value['biometric_attendence'] == 0) && ($value['qrcode_attendance']  == 0)) {
+                                                        echo $this->lang->line('manual');
+                                                    } elseif ($value['biometric_attendence']) {
+                                                        echo $this->lang->line('biometric');
+                                                    } elseif ($value['qrcode_attendance']) {
+                                                        echo $this->lang->line('qrcode')." / ".$this->lang->line('barcode');
+                                                    }
+
+                                                    ?>
+                                                </td>
+
+                                                <?php
+                                                if($value['staff_attendance_type_id']==3 || $value['staff_attendance_type_id']==5){
+                                                    $disable_input_attr="disabled";
+                                                }else{
+                                                    $disable_input_attr="";
+                                                }  ?>
+
+                                                <td class="relative">
+                                                    <input <?php echo $disable_input_attr;?> type="text" value="<?php if($value["in_time"]!="00:00:00"){ echo $value["in_time"]; }else{ echo "";} ?>"  name="in_time_<?php echo $value["staff_id"] ?>" id="in_time_<?php echo $value["staff_id"] ?>" class="form-control datetime in_time time in_time_<?php echo $value['role_id']; ?>">
+                                                </td>
+                                                <td class="relative">
+                                                    <input  <?php echo $disable_input_attr;?>  type="text" value="<?php if($value["out_time"]!="00:00:00"){ echo $value["out_time"]; }else{ echo "";} ?>"  name="out_time_<?php echo $value["staff_id"] ?>"  id="out_time_<?php echo $value["staff_id"] ?>" class="form-control datetime out_time time out_time_<?php echo $value['role_id']; ?>">
+                                                </td>
+                                                <?php if ($value["date"] == 'xxx') { ?>
+                                                    <td class="text-right"><input type="text"  class="form-control"  name="remark<?php echo $value["staff_id"] ?>"></td>
+                                                <?php } else { ?>
+                                                    <td class="text-right"><input type="text"  class="form-control" name="remark<?php echo $value["staff_id"] ?>" value="<?php echo $value["remark"]; ?>"></td>
+                                                <?php } ?>
+                                            </tr>
+                                            <?php
+                                            $row_count++;
+                                        }
+                                        ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </form>
                             <?php
-                            } else {
+                        } else {
                             ?>
-                                <div class="alert alert-info"><?php echo $this->lang->line('no_record_found'); ?></div>
+                            <div class="alert alert-info"><?php echo $this->lang->line('no_record_found'); ?></div>
                             <?php
-                            }
-                            ?>
-                        </div>
+                        }
+                        ?>
+                    </div>
                 </div>
-            <?php
-                    }
-            ?>
+                <?php
+                }
+                ?>
     </section>
 </div>
 
@@ -421,15 +421,15 @@
     });
 </script>
 <script type="text/javascript">
-  
+
     $(document).ready(function() {
         $('.default_radio').click(function() {
             let radio_default=($(this).val());
             var returnVal = confirm("<?php echo $this->lang->line('are_you_sure'); ?>");
             if(returnVal){
-                
+
                 $("input[type=radio][class='"+radio_default+"']").prop("checked", returnVal);
-                
+
                 let attendance_type_id = ($(this).data('record_id'));
                 if(attendance_type_id==3 || attendance_type_id==5){
                     //absent or holiday
@@ -443,7 +443,7 @@
             }else{
                 return false;
             }
-    });
+        });
     });
 </script>
 
@@ -500,75 +500,75 @@
 </script>
 
 <script type="text/javascript">
-//**** staff attendance ****//
- $(function() {
-     $('.time').datetimepicker({
+    //**** staff attendance ****//
+    $(function() {
+        $('.time').datetimepicker({
             format: 'LT'
-     });
- });
- 
-  $(function()
-        {
-            $('.time').datetimepicker().on('dp.show',function()
-            {
-                $(this).closest('.table-responsive').removeClass('table-responsive').addClass('temp');
-            }).on('dp.hide',function()
-            {
-                $(this).closest('.temp').addClass('table-responsive').removeClass('temp')
-            });
         });
+    });
 
-function tConvert(time) {
-if (time.toString().match(/^([01]\d|2[0-3])(:)([0-5]\d)(:[0-5]\d)?$/)) {
-    const [timeWithoutPeriod, period] = time.split(" ");
-    let [hours, minutes, seconds] = timeWithoutPeriod.split(":");
-    let AM_PM = null;
-    AM_PM = hours < 12 ? 'AM' : 'PM'; // Set AM/PM
-    hours = hours % 12 || 12; // Adjust hours
-    return `${hours}:${minutes} ${AM_PM}`;
-} else {
-    return time;
-}
-}
+    $(function()
+    {
+        $('.time').datetimepicker().on('dp.show',function()
+        {
+            $(this).closest('.table-responsive').removeClass('table-responsive').addClass('temp');
+        }).on('dp.hide',function()
+        {
+            $(this).closest('.temp').addClass('table-responsive').removeClass('temp')
+        });
+    });
 
-var attendance_setting = <?php echo json_encode($staff_settings) ?>;
+    function tConvert(time) {
+        if (time.toString().match(/^([01]\d|2[0-3])(:)([0-5]\d)(:[0-5]\d)?$/)) {
+            const [timeWithoutPeriod, period] = time.split(" ");
+            let [hours, minutes, seconds] = timeWithoutPeriod.split(":");
+            let AM_PM = null;
+            AM_PM = hours < 12 ? 'AM' : 'PM'; // Set AM/PM
+            hours = hours % 12 || 12; // Adjust hours
+            return `${hours}:${minutes} ${AM_PM}`;
+        } else {
+            return time;
+        }
+    }
 
-function getatten(atten_type){
-    //3 for absent 5 for holiday
-    if(atten_type==3 || atten_type==5){
-      $('.in_time').val('');
-      $('.out_time').val('');  
-      return false;
-    }else{
-        var role_id = $("input[name='staff_role[]']").map(function(){return $(this).val();}).get();
-        let nm = (attendance_setting);     
-        for(var i=0;i<role_id.length;i++){
-        var returnValue = false;
-        $.each(nm, function(key, value) {
-            if (value.staff_attendence_type_id == atten_type  &&  value.role_id==role_id[i]) {                
-                returnValue = [tConvert(value.entry_time_from), tConvert(value.entry_time_to)];
-                $('.in_time_'+role_id[i]).val(returnValue[0]);
-                $('.out_time_'+role_id[i]).val(returnValue[1]);                
-            }else{
-                            
+    var attendance_setting = <?php echo json_encode($staff_settings) ?>;
+
+    function getatten(atten_type){
+        //3 for absent 5 for holiday
+        if(atten_type==3 || atten_type==5){
+            $('.in_time').val('');
+            $('.out_time').val('');
+            return false;
+        }else{
+            var role_id = $("input[name='staff_role[]']").map(function(){return $(this).val();}).get();
+            let nm = (attendance_setting);
+            for(var i=0;i<role_id.length;i++){
+                var returnValue = false;
+                $.each(nm, function(key, value) {
+                    if (value.staff_attendence_type_id == atten_type  &&  value.role_id==role_id[i]) {
+                        returnValue = [tConvert(value.entry_time_from), tConvert(value.entry_time_to)];
+                        $('.in_time_'+role_id[i]).filter(function(){ return !this.value; }).val(returnValue[0]);
+                        $('.out_time_'+role_id[i]).filter(function(){ return !this.value; }).val(returnValue[1]);
+                    }else{
+
+                    }
+                });
             }
-        }); 
+        }
     }
-    }
-}
 
-let disable_enable=(type,staff_id)=>{
-    if(type==3 || type==5){
-        $("#in_time_"+staff_id).val("");
-        $("#out_time_"+staff_id).val("");
-        $("#in_time_"+staff_id).attr("disabled",true);
-        $("#out_time_"+staff_id).attr("disabled",true);
-    }else{
-        $("#in_time_"+staff_id).val("");
-        $("#out_time_"+staff_id).val("");
-        $("#in_time_"+staff_id).attr("disabled",false);
-        $("#out_time_"+staff_id).attr("disabled",false);
+    let disable_enable=(type,staff_id)=>{
+        if(type==3 || type==5){
+            $("#in_time_"+staff_id).val("");
+            $("#out_time_"+staff_id).val("");
+            $("#in_time_"+staff_id).attr("disabled",true);
+            $("#out_time_"+staff_id).attr("disabled",true);
+        }else{
+            $("#in_time_"+staff_id).val("");
+            $("#out_time_"+staff_id).val("");
+            $("#in_time_"+staff_id).attr("disabled",false);
+            $("#out_time_"+staff_id).attr("disabled",false);
+        }
     }
-}
 
 </script>

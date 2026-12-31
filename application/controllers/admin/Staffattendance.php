@@ -69,6 +69,14 @@ class Staffattendance extends Admin_Controller
 				$absent_staff_list=[];
 				foreach ((array) $user_type_ary as $key => $value) {
 
+					// A punch arrived after this page was opened: leave it alone
+					if (!$this->input->post('attendendence_id' . $value)) {
+						$current = $this->staffattendancemodel->searchStaffattendance(date('Y-m-d', $this->customlib->datetostrtotime($date)), $value);
+						if (!empty($current['attendence_id'])) {
+							continue;
+						}
+					}
+
 					$attendencetype = $this->input->post('attendencetype' . $value);
 					$in_time    =   $this->input->post("in_time_" . $value);
 					$out_time   =   $this->input->post("out_time_" . $value);
@@ -94,6 +102,12 @@ class Staffattendance extends Admin_Controller
 					}
 					if (!empty($out_time)) {
 						$row['out_time'] = date('H:i:s', strtotime($out_time));
+					}
+
+					// Absent or holiday has no times
+					if ($attendencetype == $absent_config || $attendencetype == $this->staff_attendance['holiday']) {
+						$row['in_time']  = null;
+						$row['out_time'] = null;
 					}
 
 					$attendance_array[] = $row;

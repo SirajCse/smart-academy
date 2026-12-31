@@ -189,8 +189,6 @@ class Staffattendancemodel extends MY_Model {
 	{
 		$time = !empty($data['created_at']) ? date('H:i:s', strtotime($data['created_at'])) : date('H:i:s');
 		$gap  = (int) $this->config->item('biometric_min_gap') ?: 600;
-		// id of "Present" in the staff_attendance_type table
-		$present = (int) $this->config->item('biometric_staff_present_type') ?: 1;
 
 		$this->db->where('staff_id', $data['staff_id']);
 		$this->db->where('date', $data['date']);
@@ -198,7 +196,7 @@ class Staffattendancemodel extends MY_Model {
 
 		if (!$row || empty($row->in_time)) {
 			if (empty($data['staff_attendance_type_id'])) {
-				$data['staff_attendance_type_id'] = $present;
+				$data['staff_attendance_type_id'] = $this->biometric_staff_type($data['staff_id'], $time);
 			}
 			$data['in_time'] = $time;
 
@@ -220,9 +218,30 @@ class Staffattendancemodel extends MY_Model {
 			return false;
 		}
 
+		$update = array('in_time' => $in, 'out_time' => $out);
+		if ($in != $row->in_time) {
+			// an earlier punch arrived late: judge late / present again
+			$update['staff_attendance_type_id'] = $this->biometric_staff_type($data['staff_id'], $in);
+		}
+
 		$this->db->where('id', $row->id);
-		$this->db->update('staff_attendance', array('in_time' => $in, 'out_time' => $out));
+		$this->db->update('staff_attendance', $update);
 		return true;
+	}
+
+	// Attendance type from the role's schedule; "Present" (1) if no range matches
+	private function biometric_staff_type($staff_id, $time)
+	{
+		$this->load->model('staffAttendaceSetting_model');
+		$role = $this->db->select('role_id')->where('staff_id', $staff_id)->get('staff_roles')->row();
+
+		if ($role) {
+			$range = $this->staffAttendaceSetting_model->getAttendanceTypeByRole($role->role_id, $time);
+			if ($range) {
+				return $range->staff_attendence_type_id;
+			}
+		}
+		return 1;
 	}
 
 }

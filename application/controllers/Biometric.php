@@ -28,9 +28,9 @@ class Biometric extends MY_Controller
 			return $this->reply(400, 'Bad request.');
 		}
 
-		// Optional shared key: set $config['biometric_key'] and add ?key=... to the URL
+		// Shared key: set $config['biometric_key'], and put the same value in AdvAttend's Token field
 		$key = (string) $this->config->item('biometric_key');
-		if ($key !== '' && !hash_equals($key, (string) $this->input->get('key'))) {
+		if ($key !== '' && !hash_equals($key, $this->sentKey())) {
 			return $this->reply(401, 'Invalid key');
 		}
 
@@ -98,6 +98,13 @@ class Biometric extends MY_Controller
 			return $this->reply(422, 'Attendance setting not configured, or contact to admin');
 		}
 		return $this->reply(200, 'Attendance already submitted');
+	}
+
+	private function sentKey()
+	{
+		// AdvAttend sends its Token as X-AdvAttend-Token; ?key= also works
+		$token = (string) $this->input->server('HTTP_X_ADVATTEND_TOKEN');
+		return $token !== '' ? $token : (string) $this->input->get('key');
 	}
 
 	private function reply($status, $message)
