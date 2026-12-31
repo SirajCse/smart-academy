@@ -59,7 +59,11 @@ class Staffattendancemodel extends MY_Model {
 	}
 
 	public function getUserType() {
-		$query = $this->db->query("select distinct user_type from staff where is_active = 1");
+		$query = $this->db->query("select distinct roles.name as user_type
+        from staff
+        inner join staff_roles on staff_roles.staff_id = staff.id
+        inner join roles on roles.id = staff_roles.role_id
+        where staff.is_active = 1");
 		return $query->result_array();
 	}
 
